@@ -73,14 +73,42 @@ def load_and_clean_users(file_path):
 
     
 
+# def validate_phoneNumer(number):
+#     number = "".join(number.split('-'))
+#     if number.isdigit():
+#         return True
+#     else:
+#         return False
+
 
 # This function will load the callLogs.csv file into the callLogs table, discarding any records with incomplete data
 def load_and_clean_call_logs(file_path):
+    cleaned_call_logs = []
     with open(file_path,"r") as call_logs:
         reader = csv.reader(call_logs)
         headers = next(reader)
         for row in reader:
-            if len(row) != len()
+            if len(row) != len(headers):
+                continue
+            phoneNumber  = row[0].strip()
+            startTime = row[1].strip()
+            endTime = row[2].strip()
+            direction = row[3].strip()
+            userId = row[4]
+            if not all((phoneNumber, startTime, endTime,direction, userId)):
+                continue
+            if direction not in ("inbound","outbound"):
+                continue
+            try:
+                startTime = int(startTime)
+                endTime = int(endTime)
+                userId = int(endTime)
+            except ValueError:
+                continue
+            cleaned_call_logs.append((phoneNumber,startTime,endTime,direction,userId))
+    cursor.executemany("""INSERT INTO callLogs (phoneNumber, startTime, endTime, direction, userId) VALUES (?, ?, ?, ?, ?)""",cleaned_call_logs)
+    conn.commit()
+
 
 
 
