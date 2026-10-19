@@ -53,8 +53,25 @@ def main():
 
 # This function will load the users.csv file into the users table, discarding any records with incomplete data
 def load_and_clean_users(file_path):
+    cleaned_users = []
+    with open(file_path,"r") as users:
+        reader = csv.reader(users)
+        
+        headers = next(reader)
+        for row in reader:
+            if len(row) != len(headers):
+                continue
+            first_name = row[0].strip()
+            last_name = row[1].strip()
+            if not first_name or not last_name:
+                continue
+            cleaned_users.append((first_name,last_name))
+    for user in cleaned_users:
+        cursor.execute("INSERT INTO users(firstName,lastName) values (?,?)",(user[0],user[1]))
+    conn.commit()
 
-    print("TODO: load_users")
+
+    
 
 
 # This function will load the callLogs.csv file into the callLogs table, discarding any records with incomplete data
