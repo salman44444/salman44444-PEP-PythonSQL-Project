@@ -41,7 +41,7 @@ def main():
     write_ordered_calls(os.path.join(_RESOURCES_DIR, 'orderedCalls.csv'))
 
     # Helper method that prints the contents of the users and callLogs tables. Uncomment to see data.
-    # select_from_users_and_call_logs()
+    #select_from_users_and_call_logs()
 
     # Close the cursor and connection. main function ends here.
     cursor.close()
@@ -102,7 +102,7 @@ def load_and_clean_call_logs(file_path):
             try:
                 startTime = int(startTime)
                 endTime = int(endTime)
-                userId = int(endTime)
+                userId = int(userId)
             except ValueError:
                 continue
             cleaned_call_logs.append((phoneNumber,startTime,endTime,direction,userId))
@@ -116,7 +116,38 @@ def load_and_clean_call_logs(file_path):
 # You must save records consisting of each userId, avgDuration, and numCalls
 # example: 1,105.0,4 - where 1 is the userId, 105.0 is the avgDuration, and 4 is the numCalls.
 def write_user_analytics(csv_file_path):
-    
+    try:
+        cursor.execute("""Select u.userID,c.startTime,endTime from users u join callLogs c on u.userId = c.userId""")
+        result = cursor.fetchall()
+        print(f"total rows fetched{len(result)}")
+        user_logs_dict = {}
+        analytics_rows = []
+        for row in result:
+            userId = row[0]
+            startTime = row[1]
+            endTime = row[2]
+            if userId not in user_logs_dict:
+                user_logs_dict[userId] = []
+            user_logs_dict[userId].append((startTime,endTime))
+        for user,calls in user_logs_dict.items():
+            print(f"user no {user} has total {len(calls)}")
+            user_total_calls = len(calls)
+            totalTime = 0
+            for call in calls:
+                startTime = call[0]
+                endTime = call[1]
+                callTime = endTime-startTime
+                totalTime+=callTime
+            user_avg_call = totalTime/user_total_calls
+            analytics_rows.append((user,user_avg_call,user_total_calls))
+
+            print(f"user has avg call time of {user_avg_call} seconds")
+        with open(csv_file_path,"a",newline="") as file:
+            writer = csv.writer(file)
+            writer.writerows(analytics_rows)
+        print(user_logs_dict)
+    except Exception as e:
+        print("error",e)
     print("TODO: write_user_analytics")
 
 
