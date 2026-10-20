@@ -117,7 +117,7 @@ def load_and_clean_call_logs(file_path):
 # example: 1,105.0,4 - where 1 is the userId, 105.0 is the avgDuration, and 4 is the numCalls.
 def write_user_analytics(csv_file_path):
     try:
-        cursor.execute("""Select u.userID,c.startTime,endTime from users u join callLogs c on u.userId = c.userId""")
+        cursor.execute("""Select userID,startTime,endTime from callLogs""")
         result = cursor.fetchall()
         print(f"total rows fetched{len(result)}")
         user_logs_dict = {}
@@ -139,7 +139,7 @@ def write_user_analytics(csv_file_path):
                 callTime = endTime-startTime
                 totalTime+=callTime
             user_avg_call = totalTime/user_total_calls
-            analytics_rows.append((user,int(user_avg_call),user_total_calls))
+            analytics_rows.append((user,user_avg_call,user_total_calls))
 
             print(f"user has avg call time of {user_avg_call} seconds")
         with open(csv_file_path,"w",newline="") as file:
