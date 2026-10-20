@@ -41,7 +41,7 @@ def main():
     write_ordered_calls(os.path.join(_RESOURCES_DIR, 'orderedCalls.csv'))
 
     # Helper method that prints the contents of the users and callLogs tables. Uncomment to see data.
-    #select_from_users_and_call_logs()
+    select_from_users_and_call_logs()
 
     # Close the cursor and connection. main function ends here.
     cursor.close()
@@ -130,7 +130,7 @@ def write_user_analytics(csv_file_path):
                 user_logs_dict[userId] = []
             user_logs_dict[userId].append((startTime,endTime))
         for user,calls in user_logs_dict.items():
-            print(f"user no {user} has total {len(calls)}")
+            #print(f"user no {user} has total {len(calls)}")
             user_total_calls = len(calls)
             totalTime = 0
             for call in calls:
@@ -146,7 +146,7 @@ def write_user_analytics(csv_file_path):
             writer = csv.writer(file)
             writer.writerow(["userId","avgDuration","numCalls"])
             writer.writerows(analytics_rows)
-        print(user_logs_dict)
+        #print(user_logs_dict)
     except Exception as e:
         print("error",e)
     print("TODO: write_user_analytics")
@@ -155,9 +155,26 @@ def write_user_analytics(csv_file_path):
 # This function will write the callLogs ordered by userId, then start time.
 # Then, write the ordered callLogs to orderedCalls.csv
 def write_ordered_calls(csv_file_path):
-
-    print("TODO: write_ordered_calls")
-
+    try:
+        cursor.execute("""select c.callId,c.phoneNumber,c.startTime,c.endTime,c.direction,c.userId from callLogs c order by userId,startTime""")
+        result = cursor.fetchall()
+        ordered_calls = []
+        for row in result:
+            callId = row[0]
+            phoneNumber = row[1]
+            startTime = row[2]
+            endTime = row[3]
+            direction = row[4]
+            userId = row[5]
+            ordered_calls.append((callId,phoneNumber,startTime,endTime,direction,userId))
+        
+        with open(csv_file_path,"w",newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["callId","phoneNumber","startTime","endTime","direction","userId"])
+            writer.writerows(ordered_calls)
+        print(result)
+    except Exception as e:
+        print(e)
 
 
 # No need to touch the functions below!------------------------------------------
