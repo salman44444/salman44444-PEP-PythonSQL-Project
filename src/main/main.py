@@ -139,7 +139,7 @@ def write_user_analytics(csv_file_path):
                 callTime = endTime-startTime
                 totalTime+=callTime
             user_avg_call = totalTime/user_total_calls
-            analytics_rows.append((user,user_avg_call,user_total_calls))
+            analytics_rows.append((user,int(user_avg_call),user_total_calls))
 
             print(f"user has avg call time of {user_avg_call} seconds")
         with open(csv_file_path,"w",newline="") as file:
