@@ -142,8 +142,9 @@ def write_user_analytics(csv_file_path):
             analytics_rows.append((user,user_avg_call,user_total_calls))
 
             print(f"user has avg call time of {user_avg_call} seconds")
-        with open(csv_file_path,"a",newline="") as file:
+        with open(csv_file_path,"w",newline="") as file:
             writer = csv.writer(file)
+            writer.writerow(["userId","avgDuration","numCalls"])
             writer.writerows(analytics_rows)
         print(user_logs_dict)
     except Exception as e:
