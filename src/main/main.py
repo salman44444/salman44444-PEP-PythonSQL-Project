@@ -41,7 +41,7 @@ def main():
     write_ordered_calls(os.path.join(_RESOURCES_DIR, 'orderedCalls.csv'))
 
     # Helper method that prints the contents of the users and callLogs tables. Uncomment to see data.
-    select_from_users_and_call_logs()
+    #select_from_users_and_call_logs()
 
     # Close the cursor and connection. main function ends here.
     cursor.close()
@@ -119,7 +119,7 @@ def write_user_analytics(csv_file_path):
     try:
         cursor.execute("""Select userID,startTime,endTime from callLogs""")
         result = cursor.fetchall()
-        print(f"total rows fetched{len(result)}")
+        # print(f"total rows fetched{len(result)}")
         user_logs_dict = {}
         analytics_rows = []
         for row in result:
@@ -141,7 +141,7 @@ def write_user_analytics(csv_file_path):
             user_avg_call = totalTime/user_total_calls
             analytics_rows.append((user,user_avg_call,user_total_calls))
 
-            print(f"user has avg call time of {user_avg_call} seconds")
+            #print(f"user has avg call time of {user_avg_call} seconds")
         with open(csv_file_path,"w",newline="") as file:
             writer = csv.writer(file)
             writer.writerow(["userId","avgDuration","numCalls"])
@@ -149,7 +149,7 @@ def write_user_analytics(csv_file_path):
         #print(user_logs_dict)
     except Exception as e:
         print("error",e)
-    print("TODO: write_user_analytics")
+    
 
 
 # This function will write the callLogs ordered by userId, then start time.
@@ -172,7 +172,7 @@ def write_ordered_calls(csv_file_path):
             writer = csv.writer(file)
             writer.writerow(["callId","phoneNumber","startTime","endTime","direction","userId"])
             writer.writerows(ordered_calls)
-        print(result)
+        #print(result)
     except Exception as e:
         print(e)
 
